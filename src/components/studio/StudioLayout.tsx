@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   BookOpen,
   ChevronDown,
+  HelpCircle,
   KeyRound,
   LayoutGrid,
   LogOut,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import { SchoolClass } from '../../types/firstfive';
 import { HbsTeacherUser } from '../../services/firebaseService';
+import { WelcomeModal, hasSeenWelcome } from './WelcomeModal';
 
 export type StudioTab = 'vocab' | 'interactives' | 'roster' | 'settings';
 
@@ -61,6 +63,7 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
   const [newClassGrade, setNewClassGrade] = useState(6);
   const [newClassSubject, setNewClassSubject] = useState('Englisch');
   const [guestNoticeDismissed, setGuestNoticeDismissed] = useState(false);
+  const [welcomeOpen, setWelcomeOpen] = useState<boolean>(() => !hasSeenWelcome());
 
   const handlePinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -154,6 +157,17 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
               className="hidden items-center gap-1.5 rounded-xl bg-white/15 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/25 sm:inline-flex"
             >
               <Sparkles className="h-3.5 w-3.5" /> 33 Vorlagen
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setWelcomeOpen(true)}
+              aria-label="Kurzanleitung öffnen"
+              title="So funktioniert HBS FirstFive"
+              className="inline-flex items-center gap-1 rounded-xl bg-white/15 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-white/25"
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+              <span className="hidden lg:inline">Anleitung</span>
             </button>
 
             {/* Auth pill */}
@@ -417,6 +431,14 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
             </form>
           </div>
         </div>
+      )}
+      {welcomeOpen && (
+        <WelcomeModal
+          isGuest={user.isGuest}
+          onClose={() => setWelcomeOpen(false)}
+          onOpenPinLogin={() => setPinModalOpen(true)}
+          onOpenGallery={onOpenPublicGallery}
+        />
       )}
     </div>
   );
