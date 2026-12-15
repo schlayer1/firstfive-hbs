@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { RotateCcw, Sparkles, Volume2 } from 'lucide-react';
 import { generateWordHuntGrid } from '../../utils/mechanicLogic';
-import { playSfx, speakText } from '../../utils/speech';
+import { playSfx, preloadSpeech, speakText } from '../../utils/speech';
 import { SlideFrame } from '../slide/SlideFrame';
 import type { MechanicProps } from './types';
 
@@ -50,6 +50,12 @@ export const SwatArenaMechanic: React.FC<MechanicProps> = ({
   const [wrongId, setWrongId] = useState<string | null>(null);
 
   const currentTarget = pool[targetIdx % Math.max(1, pool.length)];
+
+  useEffect(() => {
+    if (interactive && soundEnabled && useEmoji && pool.length > 0) {
+      preloadSpeech(pool.map((w) => w.term), langMode, soundEnabled);
+    }
+  }, [interactive, langMode, pool, soundEnabled, useEmoji]);
 
   useEffect(() => {
     if (!currentTarget) return;

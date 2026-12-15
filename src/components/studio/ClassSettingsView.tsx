@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { Check, Plus, Trash2, Users } from 'lucide-react';
+import { Check, Plus, Trash2, Users, Volume2 } from 'lucide-react';
+import {
+  SpeechEngineMode,
+  getSpeechEngineMode,
+  setSpeechEngineMode,
+  speakText,
+} from '../../utils/speech';
 import {
   EquipmentItem,
   LanguageMode,
@@ -27,6 +33,7 @@ export const ClassSettingsView: React.FC<ClassSettingsViewProps> = ({
   const [studentName, setStudentName] = useState('');
   const [bdayDay, setBdayDay] = useState<string>('');
   const [bdayMonth, setBdayMonth] = useState<string>('');
+  const [ttsMode, setTtsMode] = useState<SpeechEngineMode>(() => getSpeechEngineMode());
 
   const handleAddStudent = (e: React.FormEvent) => {
     e.preventDefault();
@@ -217,6 +224,64 @@ export const ClassSettingsView: React.FC<ClassSettingsViewProps> = ({
               </button>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* Voice / Edge TTS Setting */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E8E8E2] bg-white p-5 shadow-sm">
+        <div>
+          <h3 className="text-base font-extrabold text-[#1A1A18]">
+            Sprachausgabe &amp; Vorlesestimme
+          </h3>
+          <p className="mt-0.5 text-xs text-[#6B6B65]">
+            Edge Neural-Stimmen (en-GB Sonia / de-DE Katja) mit Zwischenspeicher und
+            sofortigem System-Fallback bei langsamer Verbindung.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setSpeechEngineMode('edge');
+              setTtsMode('edge');
+            }}
+            className={`rounded-xl border-2 px-3 py-2 text-xs font-bold transition ${
+              ttsMode === 'edge'
+                ? 'border-[#1C6E75] bg-[#1C6E75] text-white'
+                : 'border-[#E2E2DA] bg-[#FAFAF8] text-[#1A1A18]'
+            }`}
+          >
+            Edge Neural (Standard)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSpeechEngineMode('browser');
+              setTtsMode('browser');
+            }}
+            className={`rounded-xl border-2 px-3 py-2 text-xs font-bold transition ${
+              ttsMode === 'browser'
+                ? 'border-[#1C6E75] bg-[#1C6E75] text-white'
+                : 'border-[#E2E2DA] bg-[#FAFAF8] text-[#1A1A18]'
+            }`}
+          >
+            Geräte-Stimme
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              speakText(
+                schoolClass.languageMode === 'de'
+                  ? 'Guten Morgen, wir starten mit den ersten fünf Minuten!'
+                  : 'Good morning everyone, let us start our first five minutes!',
+                schoolClass.languageMode,
+                true
+              )
+            }
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8D8D0] bg-[#FAFAF8] px-3 py-2 text-xs font-bold text-[#1C6E75] hover:bg-[#F0F0EA]"
+          >
+            <Volume2 className="h-4 w-4" /> Testen
+          </button>
         </div>
       </div>
 

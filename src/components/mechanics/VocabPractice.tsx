@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Eye, EyeOff, Volume2 } from 'lucide-react';
-import { playSfx, speakText } from '../../utils/speech';
+import { playSfx, preloadSpeech, speakText } from '../../utils/speech';
 import { SlideFrame } from '../slide/SlideFrame';
 import type { MechanicProps } from './types';
 
@@ -120,6 +120,12 @@ export const ListenPointMechanic: React.FC<MechanicProps> = ({
   const [targetIdx, setTargetIdx] = useState(0);
   const [hitId, setHitId] = useState<string | null>(null);
   const target = cards[targetIdx % Math.max(1, cards.length)];
+
+  useEffect(() => {
+    if (interactive && soundEnabled && cards.length > 0) {
+      preloadSpeech(cards.map((c) => c.term), langMode, soundEnabled);
+    }
+  }, [cards, interactive, langMode, soundEnabled]);
 
   useEffect(() => {
     if (target) {

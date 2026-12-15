@@ -80,12 +80,57 @@ export function playSfx(
   }
 }
 
-export function speakText(
-  text: string,
-  langMode: LanguageMode = 'en',
-  enabled = true
-): void {
-  if (!enabled || !text || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+export type SpeechEngineMode = 'edge' | 'browser';
+
+const LS_TTS_MODE_KEY = 'hbs_firstfive_tts_mode_v1';
+const EDGE_FETCH_TIMEOUT_MS = 1800;
+const MAX_AUDIO_CACHE_ENTRIES = 160;
+
+const audioUrlCache = new Map<string, string>();
+const inFlightFetches = new Map<string, Promise<string | null>>();
+let activeAudioEl: HTMLAudioElement | null = null;
+let speechRequestNonce = 0;
+
+export function getSpeechEngineMode(): SpeechEngineMode {
+  if (typeof window === 'undefined') return 'edge';
+  try {
+    const val = localStorage.getItem(LS_TTS_MODE_KEY);
+    return val === 'browser' ? 'browser' : 'edge';
+  } catch {
+    return 'edge';
+  }
+}
+
+export function setSpeechEngineMode(mode: SpeechEngineMode): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(LS_TTS_MODE_KEY, mode);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function stopActiveSpeech(): void {
+  if (activeAudioEl) {
+    try {
+      activeAudioEl.pause();
+      activeAudioEl.currentTime = 0;
+    } catch {
+      // ignore
+    }
+    activeAudioEl = null;
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // ignore
+    }
+  }
+}
+
+function speakWithBrowserSpeech(text: string, langMode: LanguageMode = 'en'): void {
+  if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) {
     return;
   }
   try {
@@ -103,4 +148,127 @@ export function speakText(
   } catch {
     // ignore speech failures in headless browsers
   }
+}
+
+function setCachedAudioUrl(key: string, objectUrl: string): void {
+  if (audioUrlCache.has(key)) return;
+  if (audioUrlCache.size >= MAX_AUDIO_CACHE_ENTRIES) {
+    const oldestKey = audioUrlCache.keys().next().value;
+    if (oldestKey) {
+      const oldUrl = audioUrlCache.get(oldestKey);
+      if (oldUrl) URL.revokeObjectURL(oldUrl);
+      audioUrlCache.delete(oldestKey);
+    }
+  }
+  audioUrlCache.set(key, objectUrl);
+}
+
+async function fetchEdgeAudioUrl(text: string, langMode: LanguageMode): Promise<string | null> {
+  if (typeof window === 'undefined' || typeof fetch !== 'function' || typeof URL === 'undefined') {
+    return null;
+  }
+  const clean = text.trim();
+  if (!clean) return null;
+
+  const cacheKey = `${langMode}:${clean}`;
+  const existing = audioUrlCache.get(cacheKey);
+  if (existing) return existing;
+
+  const pending = inFlightFetches.get(cacheKey);
+  if (pending) return pending;
+
+  const task = (async () => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), EDGE_FETCH_TIMEOUT_MS);
+    try {
+      const url = `/api/tts?lang=${encodeURIComponent(langMode)}&text=${encodeURIComponent(clean)}`;
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) return null;
+      const ctype = res.headers.get('content-type') || '';
+      if (!ctype.includes('audio')) return null;
+      const blob = await res.blob();
+      if (blob.size < 128) return null;
+      const objectUrl = URL.createObjectURL(blob);
+      setCachedAudioUrl(cacheKey, objectUrl);
+      return objectUrl;
+    } catch {
+      return null;
+    } finally {
+      window.clearTimeout(timer);
+      inFlightFetches.delete(cacheKey);
+    }
+  })();
+
+  inFlightFetches.set(cacheKey, task);
+  return task;
+}
+
+/**
+ * Lädt häufige Wörter einer Folie still in den Audio-Cache, damit Klicks am Board
+ * ohne spürbare Latenz abspielen.
+ */
+export function preloadSpeech(
+  texts: string[],
+  langMode: LanguageMode = 'en',
+  enabled = true
+): void {
+  if (!enabled || getSpeechEngineMode() !== 'edge' || typeof window === 'undefined') {
+    return;
+  }
+  const unique = Array.from(
+    new Set(texts.map((t) => t.trim()).filter((t) => t.length > 0 && t.length <= 160))
+  ).slice(0, 12);
+
+  if (unique.length === 0) return;
+
+  void (async () => {
+    for (let i = 0; i < unique.length; i += 3) {
+      const batch = unique.slice(i, i + 3);
+      await Promise.all(batch.map((t) => fetchEdgeAudioUrl(t, langMode)));
+    }
+  })();
+}
+
+export function speakText(
+  text: string,
+  langMode: LanguageMode = 'en',
+  enabled = true
+): void {
+  const clean = text.trim();
+  if (!enabled || !clean || typeof window === 'undefined') {
+    return;
+  }
+
+  speechRequestNonce += 1;
+  const nonce = speechRequestNonce;
+  stopActiveSpeech();
+
+  if (getSpeechEngineMode() === 'browser' || typeof Audio === 'undefined') {
+    speakWithBrowserSpeech(clean, langMode);
+    return;
+  }
+
+  const cacheKey = `${langMode}:${clean}`;
+  const cachedUrl = audioUrlCache.get(cacheKey);
+  if (cachedUrl) {
+    const audio = new Audio(cachedUrl);
+    activeAudioEl = audio;
+    void audio.play().catch(() => {
+      if (speechRequestNonce === nonce) speakWithBrowserSpeech(clean, langMode);
+    });
+    return;
+  }
+
+  void fetchEdgeAudioUrl(clean, langMode).then((objectUrl) => {
+    if (speechRequestNonce !== nonce) return;
+    if (!objectUrl) {
+      speakWithBrowserSpeech(clean, langMode);
+      return;
+    }
+    const audio = new Audio(objectUrl);
+    activeAudioEl = audio;
+    void audio.play().catch(() => {
+      if (speechRequestNonce === nonce) speakWithBrowserSpeech(clean, langMode);
+    });
+  });
 }
