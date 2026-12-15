@@ -1,0 +1,150 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    margin: 0;
+    background-color: #f4f7f5;
+    color: #172326;
+    font-family: 'Nunito', 'Outfit', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Hand-drawn yellow highlighter strip used on prompts (e.g. Fly swatter, Today) */
+.ff-highlighter {
+  position: relative;
+  display: inline-block;
+  padding: 6px 26px;
+  z-index: 1;
+}
+
+.ff-highlighter::before {
+  content: '';
+  position: absolute;
+  inset: 2px -4px;
+  background: linear-gradient(178deg, #ffe676 0%, #f8d44c 100%);
+  border-radius: 6px 10px 5px 8px;
+  transform: rotate(-1.2deg);
+  z-index: -1;
+  box-shadow: 0 2px 0 rgba(212, 168, 22, 0.25);
+}
+
+/* Glossy rounded FirstFive word tile */
+.ff-word-tile {
+  background: linear-gradient(180deg, #1b87be 0%, #0d6da0 58%, #075985 100%);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.42),
+    0 5px 12px rgba(9, 34, 48, 0.28);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), filter 140ms ease;
+}
+
+.ff-word-tile:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px) scale(1.03);
+}
+
+.ff-word-tile:active {
+  transform: scale(0.95);
+}
+
+/* Spiral notepad stacked page illusion */
+.ff-notepad-sheet {
+  background: #ffffff;
+  border: 3px solid #172326;
+  border-radius: 6px;
+  box-shadow:
+    6px 6px 0 #e6ecef,
+    8px 8px 0 #172326,
+    13px 13px 0 #d9e1e6,
+    15px 15px 0 #172326,
+    0 24px 48px -18px rgba(0, 0, 0, 0.38);
+}
+
+/* Party dot pattern */
+.ff-party-bg {
+  background-color: #2f5b7c;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(251, 198, 94, 0.32) 0 18px, transparent 19px),
+    radial-gradient(circle at 82% 18%, rgba(239, 197, 223, 0.34) 0 22px, transparent 23px),
+    radial-gradient(circle at 12% 82%, rgba(0, 173, 238, 0.32) 0 24px, transparent 25px),
+    radial-gradient(circle at 88% 76%, rgba(163, 230, 53, 0.3) 0 18px, transparent 19px),
+    radial-gradient(circle at 52% 90%, rgba(244, 114, 182, 0.28) 0 14px, transparent 15px);
+}
+
+@keyframes ff-belt-scroll {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: 48px;
+  }
+}
+
+.ff-conveyor-track {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #334155 0 22px,
+    #475569 22px 26px,
+    #334155 26px 48px
+  );
+  animation: ff-belt-scroll 0.9s linear infinite;
+}
+
+@keyframes ff-balloon-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+.ff-balloon-bob {
+  animation: ff-balloon-bob 3.2s ease-in-out infinite;
+}
+
+@keyframes ff-fly-buzz {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-8deg);
+  }
+  25% {
+    transform: translate(6px, -4px) rotate(12deg);
+  }
+  50% {
+    transform: translate(-4px, 5px) rotate(-14deg);
+  }
+  75% {
+    transform: translate(5px, 3px) rotate(8deg);
+  }
+}
+
+.ff-fly-buzz {
+  animation: ff-fly-buzz 1.4s ease-in-out infinite;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-conveyor-track,
+  .ff-balloon-bob,
+  .ff-fly-buzz {
+    animation: none !important;
+  }
+}
