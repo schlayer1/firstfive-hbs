@@ -102,7 +102,7 @@ export const STARTER_UNITS: VocabUnit[] = [
 export const STARTER_CLASSES: SchoolClass[] = [
   {
     id: 'class-7b',
-    name: '7b',
+    name: '7 Demo',
     grade: 7,
     subject: 'Englisch',
     languageMode: 'en',
@@ -115,7 +115,7 @@ export const STARTER_CLASSES: SchoolClass[] = [
   },
   {
     id: 'class-5a',
-    name: '5a',
+    name: '5 Demo',
     grade: 5,
     subject: 'Englisch',
     languageMode: 'en',
@@ -132,7 +132,7 @@ export const STARTER_DECKS: Deck[] = [
   {
     id: 'deck-einstieg-7b',
     classId: 'class-7b',
-    title: 'Einstieg 7b',
+    title: 'Einstieg 7 Demo',
     updatedAt: now,
     slides: [
       {

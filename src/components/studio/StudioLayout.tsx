@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ArrowLeft,
   BookOpen,
   ChevronDown,
   KeyRound,
@@ -59,6 +60,7 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
   const [newClassName, setNewClassName] = useState('');
   const [newClassGrade, setNewClassGrade] = useState(6);
   const [newClassSubject, setNewClassSubject] = useState('Englisch');
+  const [guestNoticeDismissed, setGuestNoticeDismissed] = useState(false);
 
   const handlePinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,8 +92,16 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
       {/* FirstFive Petrol-Teal Top Header */}
       <header className="sticky top-0 z-30 border-b border-black/15 bg-[#1C6E75] text-white shadow-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-          {/* Brand */}
+          {/* Brand + Back to Portal */}
           <div className="flex items-center gap-3">
+            <a
+              href="https://appportalhbs.vercel.app/"
+              title="Zurück zum HBS App-Portal"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-white/25"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">App-Portal</span>
+            </a>
             <img
               src="/Siegel_bunt.png"
               alt="HBS Siegel"
@@ -221,6 +231,39 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
           </nav>
         </div>
       </header>
+
+      {user.isGuest && !guestNoticeDismissed && (
+        <div className="border-b border-amber-200 bg-amber-50/95 px-4 py-2.5 text-xs text-amber-950 sm:px-6">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <KeyRound className="h-4 w-4 shrink-0 text-amber-700" />
+              <span>
+                <strong>Hinweis fürs Kollegium:</strong> Im Demo-Modus werden Änderungen nur
+                lokal im Browser gespeichert. Melde dich mit deiner 4-stelligen{' '}
+                <strong>HBS-PIN</strong> an, damit deine Klassen, Vokabeln und Decks dauerhaft
+                gesichert bleiben.
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPinModalOpen(true)}
+                className="rounded-lg bg-[#1C6E75] px-3 py-1 text-xs font-bold text-white hover:bg-[#15575D]"
+              >
+                Jetzt einloggen
+              </button>
+              <button
+                type="button"
+                onClick={() => setGuestNoticeDismissed(true)}
+                aria-label="Hinweis ausblenden"
+                className="rounded-lg p-1 text-amber-800 hover:bg-amber-200/60"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <main>{children}</main>
 

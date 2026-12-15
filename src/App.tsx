@@ -326,6 +326,12 @@ export const App: React.FC = () => {
       <div className="min-h-screen bg-[#FAFAF8]">
         <div className="flex items-center justify-between bg-[#1C6E75] px-5 py-3 text-white">
           <div className="flex items-center gap-2.5">
+            <a
+              href="https://appportalhbs.vercel.app/"
+              className="rounded-xl bg-white/15 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-white/25"
+            >
+              ← App-Portal
+            </a>
             <img src="/Siegel_bunt.png" alt="HBS" className="h-8 w-8 rounded-full bg-white p-0.5" />
             <span className="font-black">HBS FirstFive · 33 Interactives</span>
           </div>
