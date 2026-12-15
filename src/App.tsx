@@ -103,7 +103,7 @@ export const App: React.FC = () => {
     (u) => !activeClass || u.classId === activeClass.id
   );
   const activeUnit =
-    classUnits.find((u) => u.id === activeClass?.activeUnitId) ||
+    units.find((u) => u.id === activeClass?.activeUnitId) ||
     classUnits[0] ||
     units[0];
   const classDecks = decks.filter(
@@ -401,7 +401,7 @@ export const App: React.FC = () => {
 
       {activeTab === 'vocab' && (
         <VocabView
-          units={classUnits.length > 0 ? classUnits : units}
+          units={units}
           activeUnitId={activeUnit?.id || ''}
           onSelectUnit={(unitId) =>
             handleUpdateClass({ ...activeClass, activeUnitId: unitId })

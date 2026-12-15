@@ -25,6 +25,19 @@ interface SlideEditorModalProps {
   onClose: () => void;
 }
 
+const VOCAB_MECHANICS = new Set([
+  'swat-arena',
+  'balloon-twister',
+  'letter-guess',
+  'word-hunt',
+  'word-race',
+  'reveal-grid',
+  'draw-guess',
+  'listen-point',
+  'speed-read',
+  'tricky-words',
+]);
+
 export const SlideEditorModal: React.FC<SlideEditorModalProps> = ({
   slide,
   themePackKey,
@@ -442,7 +455,38 @@ export const SlideEditorModal: React.FC<SlideEditorModalProps> = ({
               />
             </div>
 
-            {tpl.slots.length === 0 ? (
+            {VOCAB_MECHANICS.has(tpl.mechanic) && (
+              <div className="space-y-2 rounded-2xl border border-[#1C6E75]/30 bg-[#1C6E75]/5 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-extrabold uppercase tracking-wide text-[#1C6E75]">
+                    Eigene Wörter für diese Folie (optional)
+                  </label>
+                  {Boolean(draft.slotValues.customWordsText) && (
+                    <button
+                      type="button"
+                      onClick={() => updateSlot('customWordsText', '')}
+                      className="text-[11px] font-bold text-rose-600 hover:underline"
+                    >
+                      Zurück auf Klassen-Vokabelliste
+                    </button>
+                  )}
+                </div>
+                <p className="text-[11px] text-[#555550]">
+                  Leer lassen = nutzt automatisch die aktive Einheit aus „Vokabular &amp;
+                  Begriffe“ ({vocabItems.length} Wörter). Oder eigene Wörter eintragen
+                  (1 Zeile pro Wort, optional <code>Wort = Übersetzung</code>):
+                </p>
+                <textarea
+                  rows={4}
+                  value={String(draft.slotValues.customWordsText ?? '')}
+                  onChange={(e) => updateSlot('customWordsText', e.target.value)}
+                  placeholder={'volcano = der Vulkan\nearthquake = das Erdbeben\nisland = die Insel'}
+                  className="w-full rounded-xl border border-[#D8D8D0] bg-white px-3 py-2 text-xs outline-none focus:border-[#1C6E75]"
+                />
+              </div>
+            )}
+
+            {tpl.slots.length === 0 && !VOCAB_MECHANICS.has(tpl.mechanic) ? (
               <p className="rounded-xl bg-[#F5F5F0] p-4 text-sm text-[#6B6B65]">
                 Dieses Interactive bezieht seine Inhalte automatisch aus eurer aktiven
                 Vokabel-Einheit bzw. Klassenliste.

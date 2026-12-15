@@ -111,13 +111,35 @@ export const SlideSurface: React.FC<SlideSurfaceProps> = ({
   const themePack = THEME_PACKS[effectivePackKey] || THEME_PACKS['classroom-bold'];
   const roleStyle = resolveRoleStyle(effectivePackKey, slide.roleOverride || template.role);
 
+  const customWordsRaw =
+    typeof slide.slotValues.customWordsText === 'string'
+      ? slide.slotValues.customWordsText.trim()
+      : '';
+  const effectiveVocabItems: VocabItem[] = customWordsRaw
+    ? customWordsRaw
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line, idx) => {
+          const parts = line.split(/\s*(?:=|\t|;|—|–| - )\s*/);
+          const term = (parts[0] || '').trim();
+          const translation = (parts[1] || '').trim() || term;
+          return {
+            id: `slide-custom-${slide.id}-${idx}`,
+            term,
+            translation,
+          };
+        })
+        .filter((item) => item.term.length > 0)
+    : vocabItems;
+
   const sharedProps = {
     slide,
     template,
     themePack,
     roleStyle,
     langMode,
-    vocabItems,
+    vocabItems: effectiveVocabItems,
     roster,
     equipment,
     interactive,
